@@ -6,13 +6,13 @@ A static recompilation project that runs the **NS2 Edition** of *BOTW* on a jail
 
 > **Status: beta.** On one PS5 I played the opening area from the start. Later parts, up to the final boss and the credits, were only tried with a completed save file. **Nobody has played it from beginning to end yet**, and there are still bugs. Only game version **1.9.0 with DLC v3** has been tested.
 
-**[Download the builder](https://github.com/MochiKernel/Wild2Recomp/releases)** (Mac, Linux and Windows), then follow [Building](#building).
+**[Download](https://github.com/MochiKernel/Wild2Recomp/releases)**, then follow [Install](#install). Your PS5 builds the game from your own copy, without a computer.
 
 ## No game files here
 
 This repository contains only my own code, scripts and artwork. It does **not** contain the game, its code, its assets, keys, or a ready-to-run `eboot.bin`. Please do not ask for them.
 
-You bring your own dump and build on your own computer. Everything made by the build (`work/`, `eboot.bin`, `image.bin`) is derived from the game: **keep it to yourself and do not upload it.**
+You bring your own dump, and your own PS5 or computer builds the game from it. Everything made by the build (`/data/mochi/botw/` on the PS5; `work/`, `eboot.bin` and `image.bin` on a computer) is derived from the game: **keep it to yourself and do not upload it.**
 
 This is an unofficial fan project. It is not affiliated with or endorsed by Nintendo or Sony.
 
@@ -43,34 +43,49 @@ Captured on a PS5.
 
 ## Known issues
 
+- In a new game, the first room can show for less than a second, without its floor, before the opening scene starts
 - Frame rate is not a steady 60 fps. It moves around, and heavy fights are often near 30 fps
 - The camera rune does not show target names
 - Sound and picture can be slightly out of sync in some memories
 - Thin dark lines can appear on the ground near Link
 - The online Zelda Notes service does not work; the offline menu opens instead
 
-## Installing from a PS5 store
+## Install
 
-If you install Wild2Recomp from a PS5 homebrew store, you get a small app without any game code. It shows how to build the game from your own copy. Build it as described below and copy the result to the PS5: it has the same title ID, so it takes the small app's place.
+The PS5 builds the game itself. You don't need a computer for that, only a way to copy files to the console.
 
-When you install a newer version from the store, the small app comes back. Build again with that version. Your saves stay.
+You need a jailbroken PS5 (tested on firmware 13.60 with ShadowMountPlus) and your own decrypted `.nup` dump of game version **1.9.0**. The dump must hold the game, its update and the Switch 2 Edition data in one file. The Expansion Pass (DLC) is optional.
 
-## Building
+1. Download `PPSA99330.zip` (the game's app) from the [Releases page](https://github.com/MochiKernel/Wild2Recomp/releases) and [`PPSA99436.zip`](https://github.com/MochiKernel/MochiBuilder/releases/download/v0.2.0-beta/PPSA99436.zip) (**Mochi Builder** 0.2.0 or newer).
+2. Unzip both and copy the two folders to `/data/homebrew/` on the PS5.
+3. Copy your `.nup` file to `/data/mochi/`. If an earlier version left it in `/data/wild2recomp/`, it can stay there.
+4. Open **Mochi Builder**, choose the game with up and down on the D-pad, and press ✕. It takes about 14 minutes. Keep the app open until it is finished.
+5. Close Mochi Builder and open **Wild2Recomp**.
 
-On a Mac you need **Apple Silicon**, about **5 GB of free space**, and your own decrypted `.nup` dump of game version 1.9.0. The dump must hold the game, its update and the Switch 2 Edition data in one file. The Expansion Pass (DLC) is optional.
+If something is missing, the game's app says what it is. Keep the `.nup` file: the game reads its pictures, sounds and levels from it.
+
+An update of the game's app needs a new build only when the part that is built has changed. Mochi Builder shows "Built already" if there is nothing to do.
+
+**Coming from a version you built on a computer?** Replace the old `PPSA99330` folder with the new one. Your saves stay.
+
+If the game does not appear on the home screen and ShadowMountPlus says "Register failed", restart the PS5, jailbreak it again and wait a minute.
+
+## Building on a computer instead
+
+You don't need this to play. It makes the game as one large program, as the first releases did.
+
+On a Mac you need **Apple Silicon**, about **5 GB of free space**, and your own decrypted `.nup` dump of game version 1.9.0.
 
 1. Download **Source code (zip)** from the [Releases page](https://github.com/MochiKernel/Wild2Recomp/releases), unzip it and open `Wild2Recomp.command`. A page opens in your browser. It runs only on your Mac and nothing is uploaded.
 2. Choose your `.nup` file. The page lists anything that is missing and the command that installs it.
 3. Press **Build**. The first build took about 30 minutes on my Mac; later builds reuse what has not changed and take a minute or two.
 4. Press **Open folder** and follow the steps on the page to copy the result to your PS5.
 
-If the game does not appear on the home screen and ShadowMountPlus says "Register failed", restart the PS5, jailbreak it again and wait a minute.
-
 If macOS will not open the file, right-click it and choose **Open**.
 
 ### Linux and Windows (experimental)
 
-There is also an AppImage on the [Releases page](https://github.com/MochiKernel/Wild2Recomp/releases) that brings every tool it needs.
+There is also an AppImage that brings every tool it needs, with the [0.1.2 release](https://github.com/MochiKernel/Wild2Recomp/releases/tag/v0.1.2-beta). It builds that version.
 
 **This is experimental because I do not have a PC to test on.** GitHub Actions checks that the tools run on Ubuntu, Debian, Fedora, Arch and Windows, but I have not done a full game build on Linux or Windows.
 

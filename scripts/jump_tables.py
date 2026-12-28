@@ -21,8 +21,11 @@ def signed(value, bits):
     return value - (1 << bits) if value >> (bits - 1) else value
 
 
-def tables(image, start, end):
-    """(br address, targets) for every `br` that reads a table of bytes, halfwords or words."""
+def tables(image, start, end, only=None):
+    """(br address, targets, exact) for every `br` that reads a table of bytes, halfwords or words. only: just the one at this address."""
+    text = (start, end)
+    if only is not None:
+        start, end = max(start, only - 4 * 64), only + 4   # (nothing below looks further back)
     words = struct.unpack_from("<%dI" % ((end - start) // 4), image, start - BASE)
 
     def constant(i, reg):
@@ -62,7 +65,7 @@ def tables(image, start, end):
         return None
 
     for i, w in enumerate(words):
-        if w & 0xFFFFFC1F != 0xD61F0000:
+        if w & 0xFFFFFC1F != 0xD61F0000 or only not in (None, start + 4 * i):
             continue
         load = size = None
         for k in range(i - 1, max(0, i - 12), -1):
@@ -106,7 +109,7 @@ def tables(image, start, end):
             entry = int.from_bytes(image[at:at + size], "little", signed=size == 4)
             target = base + (entry if size == 4 else entry * 4)
             br = start + 4 * i
-            if not (start <= target < end and target % 4 == 0 and abs(target - br) <= 0x20000):
+            if not (text[0] <= target < text[1] and target % 4 == 0 and abs(target - br) <= 0x20000):
                 break
             targets.append(target)
         if targets:

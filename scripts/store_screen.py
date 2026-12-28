@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 wallpaper, icon, font, qr = sys.argv[1:5]
 STATUS = (120, 868, 1680, 84)   # x, y, width, height of the status line: the same numbers are in src/main.c
 STEPS = [("On a computer (Mac, Linux or Windows), download the builder", "github.com/MochiKernel/Wild2Recomp, or scan the code"),
-         ("Choose your own game dump there and press Build", "Breath of the Wild, Nintendo Switch 2 Edition, version 1.9.0 (.nup)"),
+         ("Choose your own game dump there and press Build", "BOTW, NS2 Edition, version 1.9.0 (.nup)"),
          ("Copy the finished \"data\" folder into /data on this PS5", "and your game dump into /data/wild2recomp"),
          ("Start this tile again", "It is the game now. The first start takes a little longer")]
 WHITE, SOFT, GOLD = "#ffffff", "#c9d6e2", "#f0b445"

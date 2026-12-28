@@ -151,11 +151,11 @@ def check(nup):
         try:
             titles = read_titles(nup)
             if NS2 not in titles or BASE not in titles:
-                add("Game file", False, "This is not Breath of the Wild Nintendo Switch 2 Edition")
+                add("Game file", False, "This is not BOTW, NS2 Edition")
             elif titles[NS2] != VERSION or UPGRADE not in titles:
                 add("Game file", False, "Only version 1.9.0 with the Switch 2 Edition data is supported")
             else:
-                add("Game file", True, "Breath of the Wild Switch 2 Edition, 1.9.0")
+                add("Game file", True, "BOTW, NS2 Edition, 1.9.0")
                 add("Expansion Pass", True, "Found" if all(t in titles for t in DLC) else "Not found. It is optional")
         except Stop as error:
             add("Game file", False, str(error))

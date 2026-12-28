@@ -1,6 +1,6 @@
 """Insert calls into translated game functions (the kit has no SPLICE_AFTER).
 
-Run by lift.sh after translation; argument: the folder of translated code (work/lift/sa/gen).
+Run by lift.sh after translation; argument: the folder of translated code (work/lift/sa/gen). On the PS5, scripts/mochi/game.py does it.
 Each entry: function, place, our C function, and an optional mode. Places:
     None                start of the function
     0x8142aad8          the call that returns to this address (LR)
@@ -59,41 +59,54 @@ def find(body, place):
     return match and match.span()
 
 
-def splice(gen, function, place, hook, how=None):
+def splice_text(source, function, place, hook, how=None):
+    """The C with that call in it, or None if the function is not in this C"""
     head = re.compile(r"^void %s\(Ctx [^;\n]*\{$" % function, re.M)
+    match = None
+    for match in head.finditer(source):
+        pass                                  # the last definition is the full body
+    if not match:
+        return None
+    end = source.find("\n}\n", match.end())
+    body = source[match.end():end]
+    call = " { void %s(Ctx *); %s(c); }" % (hook, hook)
+    if how == "return":
+        call = " { int %s(Ctx *); if (%s(c)) return; }" % (hook, hook)
+    at = None if place is None else find(body, place)
+    if how == "replace" and at:
+        body = body[:at[0]] + call + body[at[1]:]
+    elif call in body:
+        return source
+    elif place is None:
+        body = "\n" + call + body
+    elif at and how == "before":
+        mark = "c->x[30] = 0x%08xULL;" % place
+        cut = body.index(mark, at[0]) + len(mark)
+        body = body[:cut] + call + body[cut:]
+    elif at:
+        body = body[:at[1]] + call + body[at[1]:]
+    else:
+        lost(function, place)
+    return source[:match.end()] + body + source[end:]
+
+
+def lost(function, place):
+    sys.exit("splice: place %s not found in %s" % (place if place is None or isinstance(place, tuple) else hex(place), function))
+
+
+def splice(gen, function, place, hook, how=None):
     for path in sorted(glob.glob(os.path.join(gen, "code_*.c"))):
         with open(path, encoding="utf-8") as f:
             source = f.read()
-        match = None
-        for match in head.finditer(source):
-            pass                                  # the last definition is the full body
-        if not match:
+        new = splice_text(source, function, place, hook, how)
+        if new is None:
             continue
-        end = source.find("\n}\n", match.end())
-        body = source[match.end():end]
-        call = " { void %s(Ctx *); %s(c); }" % (hook, hook)
-        if how == "return":
-            call = " { int %s(Ctx *); if (%s(c)) return; }" % (hook, hook)
-        at = None if place is None else find(body, place)
-        if how == "replace" and at:
-            body = body[:at[0]] + call + body[at[1]:]
-        elif call in body:
-            return
-        elif place is None:
-            body = "\n" + call + body
-        elif at and how == "before":
-            mark = "c->x[30] = 0x%08xULL;" % place
-            cut = body.index(mark, at[0]) + len(mark)
-            body = body[:cut] + call + body[cut:]
-        elif at:
-            body = body[:at[1]] + call + body[at[1]:]
-        else:
-            break
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(source[:match.end()] + body + source[end:])
-        print("splice: %s in %s (%s)" % (hook, function, os.path.basename(path)))
+        if new != source:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(new)
+            print("splice: %s in %s (%s)" % (hook, function, os.path.basename(path)))
         return
-    sys.exit("splice: place %s not found in %s" % (place if place is None or isinstance(place, tuple) else hex(place), function))
+    lost(function, place)
 
 
 if __name__ == "__main__":

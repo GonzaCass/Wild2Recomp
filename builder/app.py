@@ -61,7 +61,7 @@ def recheck():
 
 def choose():
     """The system's own file picker: a browser does not reveal a file's full path."""
-    prompt = "Choose your Breath of the Wild .nup file"
+    prompt = "Choose your BOTW .nup file"
     if build.WSL:
         try:
             path = powershell(PICKER % prompt)
