@@ -2,7 +2,7 @@
 
 # Wild2Recomp
 
-A static recompilation project that runs the **Nintendo Switch 2 Edition** of *The Legend of Zelda: Breath of the Wild* on a jailbroken PS5, from your own copy of the game.
+A static recompilation project that runs the **NS2 Edition** of *BOTW* on a jailbroken PS5, from your own copy of the game.
 
 > **Status: beta.** On one PS5 I played the opening area from the start. Later parts, up to the final boss and the credits, were only tried with a completed save file. **Nobody has played it from beginning to end yet**, and there are still bugs. Only game version **1.9.0 with DLC v3** has been tested.
 
