@@ -19,19 +19,26 @@ PATCHES = [
      "static uint32_t aoc_dir[AOC_MAX];\n"
      "static uint8_t aoc_have[AOC_MAX];\n"
      "static uint32_t orig_dir;\n"
-     "static int orig_have;\n"),
+     "static int orig_have;\n"
+     "static int merged_edition;\n"),
     # Switch 2 Edition has two programs: the edition (id 0x04..) is "content:", the original game (0x01..) is "conorig:".
     # The game itself checks content:/System/Version.txt: if it is missing, this is the edition, and it mounts conorig.
     ("    memcpy(&romfs_dir, meta + 0xb0 + 0x40 * best + 16, 4);\n",
      "    memcpy(&romfs_dir, meta + 0xb0 + 0x40 * best + 16, 4);\n"
      "    uint64_t base_id;\n"
      "    memcpy(&base_id, meta + 0xb0 + 0x40 * best, 8);\n"
-     "    uint32_t edition = UINT32_MAX;\n"
+     "    uint32_t edition = UINT32_MAX, original = UINT32_MAX;\n"
      "    for (uint32_t i = 0; i < nt; i++) {\n"
      "        uint64_t id;\n"
      "        uint32_t dir;\n"
      "        memcpy(&id, meta + 0xb0 + 0x40 * i, 8), memcpy(&dir, meta + 0xb0 + 0x40 * i + 16, 4);\n"
      "        if ((id >> 56) == 0x04 && dir < nd) edition = dir;\n"
+     "        if (id == 0x01007EF00011E000ULL && dir < nd) original = dir;\n"
+     "    }\n"
+     "    if (base_id == 0x04007EF00011E001ULL && romfs_dir == edition) {\n"
+     "        base_id = 0x01007EF00011E000ULL;\n"
+     "        merged_edition = original == UINT32_MAX;\n"
+     "        if (!merged_edition) romfs_dir = original;\n"
      "    }\n"
      "    for (uint32_t i = 0; i < nt; i++) {\n"
      "        uint64_t id;\n"
@@ -46,7 +53,8 @@ PATCHES = [
      "    if (orig_have) {\n"
      "        const int n = snprintf(path_buf, sizeof path_buf, \"@orig\");\n"
      "        if (!walk(orig_dir, (size_t)n, 1)) goto bad;\n"
-     "        fprintf(stderr, \"[wild2] romfs: content = Switch 2 Edition, original game at @orig\\n\");\n"
+     "        fprintf(stderr, \"[wild2] romfs: content = Switch 2 Edition, original game at @orig%s\\n\",\n"
+     "                merged_edition ? \" (combined RomFS)\" : \"\");\n"
      "    }\n"
      "    for (int i = 1; i < AOC_MAX; i++) {\n"
      "        if (!aoc_have[i]) continue;\n"
@@ -58,6 +66,9 @@ PATCHES = [
     ("    if (!n) {\n"
      "        node = romfs_dir;\n"
      "    } else {\n",
+     # Even with a combined RomFS, the title uses this marker to decide whether to mount conorig.
+     "    static const char version_path[] = \"System/Version.txt\";\n"
+     "    if (merged_edition && n == sizeof version_path - 1 && !memcmp(rel, version_path, n)) return -1;\n"
      "    int64_t root = orig_have && n == 5 && !memcmp(rel, \"@orig\", 5) ? (int64_t)orig_dir : -1;\n"
      "    for (int i = 1; i < AOC_MAX && root < 0; i++) {\n"
      "        char name[16];\n"

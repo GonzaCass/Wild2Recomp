@@ -150,7 +150,7 @@ def check(nup):
     if nup:
         try:
             titles = read_titles(nup)
-            if NS2 not in titles or BASE not in titles:
+            if NS2 not in titles:
                 add("Game file", False, "This is not BOTW, NS2 Edition")
             elif titles[NS2] != VERSION or UPGRADE not in titles:
                 add("Game file", False, "Only version 1.9.0 with the Switch 2 Edition data is supported")
@@ -221,8 +221,10 @@ def size_table(kit, python, nup, mods):
             "    t = next(t for t in p.titles if t['id'] == tid)\n"
             "    r = dict(p.walk(t['romfs']))[sys.argv[7]]\n"
             "    open(target, 'wb').write(p.read(r))\n")
+    # Combined dumps store the original RomFS under the Switch 2 application ID.
+    base = BASE if BASE in read_titles(nup) else NS2
     old, new = os.path.join(out, "base.srsizetable"), os.path.join(out, "upgrade.srsizetable")
-    run([python, "-I", "-c", code, os.path.join(kit, "kit", "src", "nx2"), nup, str(BASE), old, str(UPGRADE), new, name])
+    run([python, "-I", "-c", code, os.path.join(kit, "kit", "src", "nx2"), nup, str(base), old, str(UPGRADE), new, name])
     target = os.path.join(mods, APP_NAME + "-rstb", "romfs", *name.split("/"))
     os.makedirs(os.path.dirname(target), exist_ok=True)
     run([python, "-I", os.path.join(ROOT, "scripts", "merge_rstb.py"), old, new, target])
