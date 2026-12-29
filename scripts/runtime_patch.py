@@ -32,13 +32,15 @@ PATCHES = [
      "        uint64_t id;\n"
      "        uint32_t dir;\n"
      "        memcpy(&id, meta + 0xb0 + 0x40 * i, 8), memcpy(&dir, meta + 0xb0 + 0x40 * i + 16, 4);\n"
-     "        if ((id >> 56) == 0x04 && dir < nd) edition = dir;\n"
+     "        if (id == 0x04007EF00011E001ULL && dir < nd) edition = dir;\n"
      "        if (id == 0x01007EF00011E000ULL && dir < nd) original = dir;\n"
      "    }\n"
-     "    if (base_id == 0x04007EF00011E001ULL && romfs_dir == edition) {\n"
+     "    if (edition != UINT32_MAX) {\n"
      "        base_id = 0x01007EF00011E000ULL;\n"
      "        merged_edition = original == UINT32_MAX;\n"
-     "        if (!merged_edition) romfs_dir = original;\n"
+     "        orig_dir = merged_edition ? edition : original;\n"
+     "        orig_have = 1;\n"
+     "        romfs_dir = edition;\n"
      "    }\n"
      "    for (uint32_t i = 0; i < nt; i++) {\n"
      "        uint64_t id;\n"
@@ -46,8 +48,7 @@ PATCHES = [
      "        memcpy(&id, meta + 0xb0 + 0x40 * i, 8), memcpy(&dir, meta + 0xb0 + 0x40 * i + 16, 4);\n"
      "        const uint64_t index = id - (base_id + 0x1000);\n"
      "        if (index >= 1 && index < AOC_MAX && dir < nd) aoc_dir[index] = dir, aoc_have[index] = 1;\n"
-     "    }\n"
-     "    if (edition != UINT32_MAX) orig_dir = romfs_dir, orig_have = 1, romfs_dir = edition;\n"),
+     "    }\n"),
     ("    if (!table || !walk(romfs_dir, 0, 0)) goto bad;\n",
      "    if (!table || !walk(romfs_dir, 0, 0)) goto bad;\n"
      "    if (orig_have) {\n"
